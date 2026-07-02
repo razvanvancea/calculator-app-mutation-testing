@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sum Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h1>Sum Calculator</h1>
+      <p>Enter two numbers and click Calculate.</p>
+
+      <div class="form-group">
+        <label for="number1">First Number</label>
+        <input type="number" id="number1" placeholder="Enter first number" />
+      </div>
+
+      <div class="form-group">
+        <label for="number2">Second Number</label>
+        <input type="number" id="number2" placeholder="Enter second number" />
+      </div>
+
+      <button id="calculateBtn">Calculate</button>
+
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <script>
+    const calculateBtn = document.getElementById("calculateBtn");
+    const resultDiv = document.getElementById("result");
+
+    calculateBtn.addEventListener("click", async () => {
+      const number1 = document.getElementById("number1").value;
+      const number2 = document.getElementById("number2").value;
+
+      resultDiv.textContent = "";
+
+      try {
+        const response = await fetch("/calculate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ number1, number2 })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          resultDiv.textContent = data.error;
+          resultDiv.className = "result error";
+          return;
+        }
+
+        resultDiv.textContent = `Sum: ${data.sum}`;
+        resultDiv.className = "result success";
+      } catch (error) {
+        resultDiv.textContent = "Something went wrong. Please try again.";
+        resultDiv.className = "result error";
+      }
+    });
+  </script>
+</body>
+</html>
